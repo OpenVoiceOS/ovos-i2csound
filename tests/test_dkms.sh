@@ -81,8 +81,8 @@ run_case "2f 04:UU" sys/module/snd_soc_sj201
 check "sj201 module: no overlay" "$(lacks dtoverlay)"
 check "sj201 module: platform rev 6" "$(is SJ201V6)"
 run_case "2f" sys/module/leds_sj201
-check "sj201 leds module: no overlay" "$(lacks dtoverlay)"
-check "sj201 leds module: platform rev 10" "$(is SJ201V10)"
+# an LED-only install (sj201-dkms before 0.2.0) leaves the audio to this script
+check "sj201 leds-only module: audio set up" "$(has dtoverlay)"
 run_case "2f" card:sj201
 check "sj201 card: no overlay" "$(lacks dtoverlay)"
 run_case "52" sys/module/aiy_patterns

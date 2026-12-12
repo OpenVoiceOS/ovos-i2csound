@@ -87,7 +87,6 @@ dkms_driven() {
             else return 1; fi ;;
         SJ201)
             if dkms_loaded snd_soc_sj201; then echo "module snd_soc_sj201 is loaded"
-            elif dkms_loaded leds_sj201; then echo "module leds_sj201 is loaded"
             elif dkms_card sj201; then echo "ALSA card sj201 exists"
             else return 1; fi ;;
         *) return 1 ;;
@@ -141,7 +140,7 @@ main() {
 
     # Check for an existing file and remove it if there
     if [[ -f $i2c_device_file ]]; then
-        rm -f $i2c_device_file
+        rm -f "$i2c_device_file"
     fi
 
     get_board_version
@@ -337,10 +336,7 @@ main() {
         fi
     fi
 
-    if [[ ${detection_results[AIYVOICEBONNET]} == true ]] && reason=$(dkms_driven AIYVOICEBONNET); then
-        echo "AIY VoiceBonnet: set up by DKMS ($reason), skipping overlay and mixer setup"
-        i2c_device_name="AIYVOICEBONNET"
-    elif [[ ${detection_results[AIYVOICEBONNET]} == true ]] ; then
+    if [[ ${detection_results[AIYVOICEBONNET]} == true ]] ; then
         echo "Installing and configuring AIY VoiceBonnet"
         # TODO by someone that has that HAT
         dtoverlay aiy-voicebonnet
