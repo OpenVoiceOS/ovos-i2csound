@@ -37,6 +37,18 @@ Once installed and enabled, ovos-i2csound runs at boot and tries to detect the a
 
 When ovos-i2csound detects a card, it also creates `/etc/OpenVoiceOS/i2c_platform`. This file holds a single line with the name of the detected card. Plugins, or any other program, can read this file to check which card is present. If the file does not exist, ovos-i2csound ran but did not find a supported card.
 
+### Boards with a DKMS driver
+
+A DKMS package can drive a board from the kernel. Then ovos-i2csound does not set up that board: it adds no overlay, runs no mixer commands, and does not boot the XVF3510 or write to the faceplate. It logs the reason and still writes the platform name to `/etc/OpenVoiceOS/i2c_platform`.
+
+| Board | Detected by |
+| --- | --- |
+| Mark 1 | The module `mark1_audio`, or the serial driver `mark1-faceplate` |
+| ReSpeaker 2-mic | The module `respeaker_2mic_audio` or `respeaker_2mic` |
+| SJ-201 | The module `snd_soc_sj201`, or the ALSA card `sj201` |
+
+Run `tests/test_dkms.sh` to check this. The test runs the script against a fake root and fake tools, and needs only bash.
+
 Report issues [here](https://github.com/OpenVoiceOS/ovos-i2csound/issues/).
 
 ## Related projects
