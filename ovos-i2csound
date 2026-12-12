@@ -90,9 +90,6 @@ dkms_driven() {
             elif dkms_loaded leds_sj201; then echo "module leds_sj201 is loaded"
             elif dkms_card sj201; then echo "ALSA card sj201 exists"
             else return 1; fi ;;
-        AIYVOICEBONNET)
-            if dkms_loaded aiy_patterns; then echo "module aiy_patterns is loaded"
-            else return 1; fi ;;
         *) return 1 ;;
     esac
 }

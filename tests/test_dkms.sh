@@ -86,9 +86,9 @@ check "sj201 leds module: platform rev 10" "$(is SJ201V10)"
 run_case "2f" card:sj201
 check "sj201 card: no overlay" "$(lacks dtoverlay)"
 run_case "52" sys/module/aiy_patterns
-check "aiy module: no overlay" "$(lacks dtoverlay)"
-check "aiy module: no mixer" "$(lacks amixer)"
-check "aiy module: platform" "$(is AIYVOICEBONNET)"
+# aiy-bonnet-dkms drives the Vision Bonnet, which has no codec: the Voice Bonnet setup still runs
+check "aiy vision module: voice bonnet overlay" "$(has 'dtoverlay aiy-voicebonnet')"
+check "aiy vision module: platform" "$(is AIYVOICEBONNET)"
 
 # The module of one board does not stop another board
 run_case "1a" sys/module/snd_soc_sj201

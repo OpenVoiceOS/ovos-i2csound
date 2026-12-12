@@ -46,7 +46,6 @@ A DKMS package can drive a board from the kernel. Then ovos-i2csound does not se
 | Mark 1 | The module `mark1_audio`, or the serial driver `mark1-faceplate` |
 | ReSpeaker 2-mic | The module `respeaker_2mic_audio` or `respeaker_2mic` |
 | SJ-201 | The module `snd_soc_sj201` or `leds_sj201`, or the ALSA card `sj201` |
-| AIY VoiceBonnet | The module `aiy_patterns` |
 
 Run `tests/test_dkms.sh` to check this. The test runs the script against a fake root and fake tools, and needs only bash.
 
