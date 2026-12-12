@@ -24,6 +24,9 @@ declare -A boards=(
 
 declare board_result
 
+# Prefix for /sys, /proc and /etc paths. Empty on a device; tests point it at a fake tree.
+ROOT="${I2CSOUND_ROOT:-}"
+
 # Define a list of device names and their I2C addresses
 declare -A devices=(
     [WM8XXX]=1a
@@ -52,7 +55,7 @@ detect_i2c_device() {
 
 # Gets the board version
 get_board_version() {
-    v=$(tr -d '\0' </proc/device-tree/model)
+    v=$(tr -d '\0' <"$ROOT/proc/device-tree/model")
     for board in "${!boards[@]}"; do
         b="${boards[$board]}"
         if [[ $v =~ "$b" ]]; then
@@ -60,6 +63,38 @@ get_board_version() {
             break # Exit the loop once the match is found.
         fi
     done
+}
+
+# DKMS drivers already set up their board: kernel modules, overlays and ALSA cards.
+# Prints the reason and returns 0 when a DKMS driver owns the board named by $1.
+dkms_loaded() {
+    [[ -d "$ROOT/sys/module/$1" ]]
+}
+
+dkms_card() {
+    grep -qE "^ *[0-9]+ \[$1 *\]" "$ROOT/proc/asound/cards" 2>/dev/null
+}
+
+dkms_driven() {
+    case "$1" in
+        MARK1)
+            if dkms_loaded mark1_audio; then echo "module mark1_audio is loaded"
+            elif [[ -d "$ROOT/sys/bus/serial/drivers/mark1-faceplate" ]]; then echo "driver mark1-faceplate is registered"
+            else return 1; fi ;;
+        WM8960)
+            if dkms_loaded respeaker_2mic_audio; then echo "module respeaker_2mic_audio is loaded"
+            elif dkms_loaded respeaker_2mic; then echo "module respeaker_2mic is loaded"
+            else return 1; fi ;;
+        SJ201)
+            if dkms_loaded snd_soc_sj201; then echo "module snd_soc_sj201 is loaded"
+            elif dkms_loaded leds_sj201; then echo "module leds_sj201 is loaded"
+            elif dkms_card sj201; then echo "ALSA card sj201 exists"
+            else return 1; fi ;;
+        AIYVOICEBONNET)
+            if dkms_loaded aiy_patterns; then echo "module aiy_patterns is loaded"
+            else return 1; fi ;;
+        *) return 1 ;;
+    esac
 }
 
 # Check for a Mark 1 device
@@ -101,7 +136,8 @@ check_mark_1() {
 main() {
     # Create a variable to hold the detected device name
     local i2c_device_name
-    local i2c_device_file="/etc/OpenVoiceOS/i2c_platform"
+    local i2c_device_file="$ROOT/etc/OpenVoiceOS/i2c_platform"
+    local reason
 
     # Variable to hold current kernel
     local current_kernel=$(uname -r | sed -re 's/(^[0-9]*\.[0-9]*\.[0-9]*-[0-9]*)(.*)/\1/')
@@ -127,8 +163,11 @@ main() {
     # Handling hardware-specific configurations
     if [[ ${detection_results[WM8XXX]} == true ]] ; then
         echo "WM8XXX based HAT found"
-        mk1=$(check_mark_1)
-        if [[ "$mk1" == "true" ]]; then
+        if reason=$(dkms_driven MARK1); then
+            # With the kernel driver /dev/ttyAMA0 does not exist, so check_mark_1 cannot work
+            echo "Mark-1 enclosure: set up by DKMS ($reason), skipping overlay, mixer and faceplate setup"
+            i2c_device_name="MARK1"
+        elif [[ "$(check_mark_1)" == "true" ]]; then
             detection_results[MARK1]=true
             echo "Mark-1 enclosure $MARK1"
         else
@@ -137,7 +176,10 @@ main() {
         fi
     fi
 
-    if [[ ${detection_results[WM8960]} == true ]] && [[ ${detection_results[RESPEAKER4]} == false ]] ; then
+    if [[ ${detection_results[WM8960]} == true ]] && [[ ${detection_results[RESPEAKER4]} == false ]] && reason=$(dkms_driven WM8960); then
+        echo "ReSpeaker 2-mic: set up by DKMS ($reason), skipping overlay and mixer setup"
+        i2c_device_name="WM8960"
+    elif [[ ${detection_results[WM8960]} == true ]] && [[ ${detection_results[RESPEAKER4]} == false ]] ; then
         echo "Installing and configuring WM8960 based 2-mic HAT"
         dtoverlay wm8960-soundcard
         echo "Configuring board"
@@ -248,7 +290,14 @@ main() {
 # This is called when a Mycroft Mark 2 device is detected
 # It will only work if the VocalFusion drivers are correctly installed
 # For more information see https://github.com/OpenVoiceOS/VocalFusionDriver
-    if [[ ${detection_results[TAS5806]} == true ]] ; then
+    if [[ ${detection_results[TAS5806]} == true ]] && reason=$(dkms_driven SJ201); then
+        echo "SJ-201: set up by DKMS ($reason), skipping overlays, XVF3510 boot and amplifier setup"
+        if [[ ${detection_results[SJ201LED]} == true ]] ; then
+            i2c_device_name="SJ201V6"
+        else
+            i2c_device_name="SJ201V10"
+        fi
+    elif [[ ${detection_results[TAS5806]} == true ]] ; then
         echo "Installing and configuring SJ-201 HAT"
         # Initializing XMOS xvf3510
 
@@ -291,7 +340,10 @@ main() {
         fi
     fi
 
-    if [[ ${detection_results[AIYVOICEBONNET]} == true ]] ; then
+    if [[ ${detection_results[AIYVOICEBONNET]} == true ]] && reason=$(dkms_driven AIYVOICEBONNET); then
+        echo "AIY VoiceBonnet: set up by DKMS ($reason), skipping overlay and mixer setup"
+        i2c_device_name="AIYVOICEBONNET"
+    elif [[ ${detection_results[AIYVOICEBONNET]} == true ]] ; then
         echo "Installing and configuring AIY VoiceBonnet"
         # TODO by someone that has that HAT
         dtoverlay aiy-voicebonnet
