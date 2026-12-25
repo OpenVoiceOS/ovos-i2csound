@@ -64,7 +64,7 @@ Report problems in the [issue tracker](https://github.com/OpenVoiceOS/ovos-i2cso
 - [ovos-i2c-detection](https://github.com/OpenVoiceOS/ovos-i2c-detection): a Python library that tells a program which board is attached.
 - [raspovos-audio-setup](https://github.com/OpenVoiceOS/raspovos-audio-setup): audio configuration scripts that read the platform file.
 - [ovos-PHAL-plugin-dotstar](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-dotstar): PHAL plugin for DotStar LEDs on sound HATs.
-- [ovos-PHAL-plugin-mk2-v6-fan-control](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-mk2-v6-fan-control): PHAL plugin for the fan of the Mark 2 revision 6 board.
+- [mycroft-sj201-dkms](https://github.com/OpenVoiceOS/mycroft-sj201-dkms): kernel drivers for the SJ-201 board of the Mark 2. On revision 6, they also control the fan.
 - [ovos-tools](https://github.com/OpenVoiceOS/ovos-tools): shell helpers for OVOS devices.
 
 ## License

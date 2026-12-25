@@ -51,7 +51,7 @@ The script loads overlays with `dtoverlay` and sets mixer controls with `amixer`
 The script reads the model from `/proc/device-tree/model` and looks for `Pi 3`, `Pi 4` or `Pi 5`. The model changes two setups:
 
 - On a Pi 3, the 4-mic setup writes 3 to mixer controls 5 to 8. On other models it writes 13.
-- On a Pi 5, the SJ-201 setup loads the overlays that end in `-pi5`.
+- On a Pi 5, the SJ-201 setup loads the `-pi5` variant of the button overlay. On revision 10, it also loads the `-pi5` variant of the fan overlay. It loads `sj201-pi5` only when the kernel release does not contain `6.6.`.
 
 ## SJ-201
 

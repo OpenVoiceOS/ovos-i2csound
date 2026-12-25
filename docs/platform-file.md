@@ -43,7 +43,7 @@ If the file does not exist, the script found no supported board, or did not run.
 
 - [raspovos-audio-setup](https://github.com/OpenVoiceOS/raspovos-audio-setup): its `soundcard-autoconfigure` and `combine-sinks` scripts read the name.
 - [ovos-PHAL-plugin-dotstar](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-dotstar): it uses the name to choose the LED wiring of `WM8960`, `RESPEAKER4` and `RESPEAKER6`.
-- [ovos-PHAL-plugin-mk2-v6-fan-control](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-mk2-v6-fan-control): it loads when the file holds `SJ201V6`. Without that value, it probes the board itself.
+- [ovos-PHAL-plugin-mk2-v6-fan-control](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-mk2-v6-fan-control): it loads when the file holds `SJ201V6`. Without that value, it probes the board itself. This plugin is archived. The drivers in [mycroft-sj201-dkms](https://github.com/OpenVoiceOS/mycroft-sj201-dkms) control the fan instead.
 
 ---
 [← Boards](boards.md) · [Home](index.md)
