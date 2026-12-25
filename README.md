@@ -1,61 +1,71 @@
 # ovos-i2csound
+<!-- agent-hint
+covers: what ovos-i2csound does, how to install it, and where each detail is documented
+source: ovos-i2csound, install.sh, i2csound.service, 99-i2c.rules
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-ovos-i2csound detects and configures i2c sound HATs on a Raspberry Pi. It runs at boot, finds the attached card, and sets up ALSA for that card.
-
-**The scripts in this repo need sudo access to run and install.**
+ovos-i2csound detects and configures I2C sound HATs on a Raspberry Pi. It is a shell script that systemd runs at boot. It finds the attached board and sets up ALSA for that board.
 
 ## Install
 
-The install script works on apt-based systems only.
+The install script needs an apt-based system with systemd. It must run as root. Enable the I2C bus of the Raspberry Pi first.
 
-1. Clone this repository: `git clone https://github.com/OpenVoiceOS/ovos-i2csound`
-2. Change into the `ovos-i2csound` directory: `cd ovos-i2csound`
-3. Run the install script: `sudo ./install.sh`
-4. Reboot for the changes to take effect.
+```bash
+git clone https://github.com/OpenVoiceOS/ovos-i2csound
+cd ovos-i2csound
+sudo ./install.sh
+sudo reboot
+```
 
-### What the install script does
+The script asks for confirmation before it copies the files. It ends with this line:
 
-The `install.sh` script installs `ovos-i2csound`. It checks for the required apt packages and installs any that are missing. It then copies the rest of the scripts to the required directories on the host system. After installation, you can delete this directory.
+```text
+Installation complete. Please reboot your system to apply changes.
+```
 
-### Manual install
+## Check the result
 
-Instead of running `install.sh`, you can place these files by hand and reboot:
+After the reboot, read the name of the detected board:
 
-| File | Target |
-| --- | --- |
-| `i2c.conf` | `/etc/modules-load.d/i2c.conf` |
-| `bcm2835-alsa.conf` | `/etc/modules-load.d/bcm2835-alsa.conf` |
-| `i2csound.service` | `/etc/systemd/system/i2csound.service` |
-| `ovos-i2csound` | `/usr/libexec/ovos-i2csound` |
-| `99-i2c.rules` | `/usr/lib/udev/rules.d/99-i2c.rules` |
+```bash
+cat /etc/OpenVoiceOS/i2c_platform
+```
 
-Also create the directory ovos-i2csound uses to store a variable: `sudo mkdir /etc/OpenVoiceOS`
+On a WM8960 2-mic HAT, the output is:
 
-## Usage
+```text
+WM8960
+```
 
-Once installed and enabled, ovos-i2csound runs at boot and tries to detect the attached card, if any. If it detects a supported card, it sets up ALSA with the correct values for that card. The `ovos-i2csound` script lists the supported devices and the devices planned for support. [Pull requests are welcome](https://github.com/OpenVoiceOS/ovos-i2csound/pulls/) to add more devices.
+A missing file means that the script found no supported board, or did not run.
 
-When ovos-i2csound detects a card, it also creates `/etc/OpenVoiceOS/i2c_platform`. This file holds a single line with the name of the detected card. Plugins, or any other program, can read this file to check which card is present. If the file does not exist, ovos-i2csound ran but did not find a supported card.
+## Boards with a DKMS driver
 
-### Boards with a DKMS driver
+A DKMS driver can already drive the Mark 1, the ReSpeaker 2-mic or the SJ-201 board. Then the script does not set up that board, but it still writes the board name. See [Boards with a DKMS driver](docs/boards.md#boards-with-a-dkms-driver).
 
-A DKMS package can drive a board from the kernel. Then ovos-i2csound does not set up that board: it adds no overlay, runs no mixer commands, and does not boot the XVF3510 or write to the faceplate. It logs the reason and still writes the platform name to `/etc/OpenVoiceOS/i2c_platform`.
+## Documentation
 
-| Board | Detected by |
-| --- | --- |
-| Mark 1 | The module `mark1_audio`, or the serial driver `mark1-faceplate` |
-| ReSpeaker 2-mic | The module `respeaker_2mic_audio` or `respeaker_2mic` |
-| SJ-201 | The module `snd_soc_sj201`, or the ALSA card `sj201` |
+| Page | What you get there |
+| :--- | :--- |
+| [Install](docs/install.md) | The requirements, the installed files, manual install and logs |
+| [Boards](docs/boards.md) | The supported boards, how the script detects them and DKMS drivers |
+| [Platform file](docs/platform-file.md) | The values of `i2c_platform` and the programs that read it |
+| [OVOS technical manual: i2c sound and audio setup](https://openvoiceos.github.io/beta-technical-manual/i2c-sound/) | ovos-i2csound and the other audio setup tools of OVOS |
 
-Run `tests/test_dkms.sh` to check this. The test runs the script against a fake root and fake tools, and needs only bash.
+## Contribute
 
-Report issues [here](https://github.com/OpenVoiceOS/ovos-i2csound/issues/).
+Report problems in the [issue tracker](https://github.com/OpenVoiceOS/ovos-i2csound/issues/). [Pull requests](https://github.com/OpenVoiceOS/ovos-i2csound/pulls/) that add boards are welcome.
 
 ## Related projects
 
-- [OpenVoiceOS/ovos-PHAL-plugin-dotstar](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-dotstar) — PHAL plugin for DotStar LED rings on Raspberry Pi devices.
-- [OpenVoiceOS/ovos-PHAL-plugin-mk2-v6-fan-control](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-mk2-v6-fan-control) — PHAL plugin for fan control on Mark 2 v6 hardware.
-- [OpenVoiceOS/ovos-tools](https://github.com/OpenVoiceOS/ovos-tools) — command-line tools for OVOS devices.
+- [ovos-i2c-detection](https://github.com/OpenVoiceOS/ovos-i2c-detection): a Python library that tells a program which board is attached.
+- [raspovos-audio-setup](https://github.com/OpenVoiceOS/raspovos-audio-setup): audio configuration scripts that read the platform file.
+- [ovos-PHAL-plugin-dotstar](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-dotstar): PHAL plugin for DotStar LEDs on sound HATs.
+- [mycroft-sj201-dkms](https://github.com/OpenVoiceOS/mycroft-sj201-dkms): kernel drivers for the SJ-201 board of the Mark 2. On revision 6, they also control the fan.
+- [ovos-tools](https://github.com/OpenVoiceOS/ovos-tools): shell helpers for OVOS devices.
 
 ## License
 
